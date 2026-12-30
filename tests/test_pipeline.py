@@ -2,9 +2,11 @@ import asyncio
 import io
 import wave
 from types import SimpleNamespace
-import pytest
+
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
+
 from backend import app as api
 from backend.assets import LLMS, assets
 from backend.language import context, split_phrase
@@ -79,8 +81,9 @@ def service(monkeypatch):
 
 
 def test_api(service):
-    client, r = service
+    client, _ = service
     assert client.get("/api/health").json()["ready"]
+    assert client.post("/api/tts", json={"text": "..."}).status_code == 400
     assert client.post("/api/tts", json={"text": "Hello"}).content.startswith(b"RIFF")
     assert (
         client.post("/api/tts", json={"text": "Hi", "voice": "invalid"}).status_code

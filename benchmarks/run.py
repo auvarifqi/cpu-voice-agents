@@ -9,10 +9,9 @@ import time
 
 import numpy as np
 
-
-from backend.assets import ROOT, LLMS
+from backend.assets import LLMS, ROOT
 from backend.language import Language, context
-from backend.speech import Kokoro, Listener, recognizer
+from backend.speech import Kokoro, Listener
 
 clock = time.perf_counter
 
@@ -66,12 +65,19 @@ def synthesis(profile, count):
         "I will be in London on Tuesday.",
         "What would you like to learn about next?",
     ]
+    start = clock()
+    sample = tts.synth(phrases[0], tts.voices[0], 1.0)
+    cold = round((clock() - start) * 48000 / len(sample), 3)
     times = []
     for i in range(count):
         t = clock()
         pcm = tts.synth(phrases[i % len(phrases)], tts.voices[0], 1.0)
         times.append((clock() - t) * 48000 / len(pcm))
-    return {"real_time_factor": stats(times), "runs": count}
+    return {
+        "first_synthesis_rtf": cold,
+        "warm_real_time_factor": stats(times),
+        "warm_runs": count,
+    }
 
 
 def frames(pcm):
@@ -98,7 +104,7 @@ def word_error(reference, hypothesis):
 
 
 async def full(profile, count):
-    from backend.app import runtime, reply, Settings
+    from backend.app import Settings, reply, runtime
 
     results = []
     peak = 0

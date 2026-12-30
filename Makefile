@@ -29,3 +29,12 @@ e2e:
 
 benchmark benchmark-tts benchmark-llm:
 	.venv/bin/python -m benchmarks.run $@
+
+.PHONY: test-live
+test-live:
+	cd frontend && VELA_LIVE=1 npx playwright test e2e/live.spec.ts
+
+.PHONY: run-tts
+run-tts:
+	.venv/bin/python -m backend.assets tts
+	PROFILE=balanced .venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 --no-access-log

@@ -18,11 +18,11 @@ make run
 
 Open [Vela](http://127.0.0.1:8000). Select **Start call** and allow microphone access. Speak naturally, then pause for around 600 ms. Talk over a reply to interrupt it. Headphones can reduce echo. Type a message to try the agent without a microphone. Press Ctrl+C in the terminal to stop the server.
 
-The voice button below the assistant name opens settings. Change the voice, speaking speed or turn delay there. Select the agent name to switch to **English coach**. Changing agents clears the conversation. Ending the call leaves a visible transcript until you clear it or reload. A new WebSocket starts with fresh model context. Conversation data stays in memory. Copying a transcript or downloading audio explicitly saves a copy outside the app.
+The voice selector below the assistant name opens settings. Change the voice, speaking speed or turn delay there. Select the agent name to switch to **English coach**. Changing agents clears the conversation. Ending the call leaves a visible transcript until you clear it or reload. A new WebSocket starts with fresh model context. Conversation data stays in memory. Copying a transcript or downloading audio explicitly saves a copy outside the app.
 
 ### Speech alone
 
-Open **Text to speech** to preview and download a WAV. For command-line synthesis with Kokoro, run the following after the default model download. No chat server is required.
+After setup, run `make run-tts` to download just Kokoro and its voices. Open [**Text to speech**](http://127.0.0.1:8000/#tts) to preview and download a WAV. For command-line synthesis with Kokoro, run the following after the default model download. No chat server is required.
 
 ```sh
 .venv/bin/python -m backend.tts --text 'Good morning. How can I help?' --voice af_heart --output hello.wav
@@ -44,12 +44,12 @@ make run PROFILE=fast
 
 Select an installed profile in settings while idle. Stop the server before installing the reference profile, which adds PyTorch and caches the predefined Pocket voices. Restart with `make run PROFILE=reference`. Pocket playback speed changes pitch. Only one profile and conversation run at a time.
 
-The default stack uses [Silero VAD](https://github.com/snakers4/silero-vad), [streaming Zipformer](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21) through sherpa-onnx, [llama.cpp](https://github.com/ggml-org/llama.cpp) with CPU offload settings, and [Kokoro INT8](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) on ONNX Runtime's CPU provider. The reference pairing follows the [Myned benchmark](https://github.com/myned-ai/voice-frameworks-cpu-benchmark) with Vela's own recognizer and application. Weights are downloaded separately under their respective licenses. The model manifest and checksums live in `backend/assets.py`.
+The default stack uses [Silero VAD](https://github.com/snakers4/silero-vad), [streaming Zipformer](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21) through sherpa-onnx, [llama.cpp](https://github.com/ggml-org/llama.cpp) with GPU offload disabled, and [Kokoro INT8](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) on ONNX Runtime's CPU provider. The reference pairing follows the [Myned benchmark](https://github.com/myned-ai/voice-frameworks-cpu-benchmark) with Vela's own recognizer and application. Weights are downloaded separately under their respective licenses. The model manifest and checksums live in `backend/assets.py`.
 
 ## Development
 
 - Edit agent prompts in `configs/agents.yaml`. Rebuild the web UI with `make build`.
-- Run `make test` for Python and audio tests. Run `make e2e` with Chrome installed for desktop and mobile browser tests using a simulated backend and microphone.
+- Run `make test` for Python and audio tests. Run `make e2e` with Chrome installed for desktop and mobile browser tests using a simulated backend and microphone. With the production server running, use `make test-live` to send a synthetic question through Chrome’s audio worklet, verify the spoken response, interrupt playback and send a follow-up. No physical microphone is used in either suite.
 - Run `make benchmark` with the app stopped to replay three synthetic spoken turns through the real pipeline. This reports time from the end of the input clip to the first PCM chunk in the backend. Browser scheduling and physical audio output are excluded.
 - Run `make benchmark-tts` for synthesis time divided by audio duration and `make benchmark-llm` for 50 fixed prompts. Set `PROFILE=fast` or another installed profile to compare results. Pattern matches are sanity checks. Review the saved answers for accuracy, brevity and natural English. Generated JSON goes into `benchmarks/`.
 - On Linux, provide Python 3.11, uv, Node 24 and a CPU build of llama.cpp b9994. Set `LLAMA_SERVER` to the executable, then run `uv sync --frozen`, `npm ci --prefix frontend` and `make build`. The automatic setup script targets macOS arm64.

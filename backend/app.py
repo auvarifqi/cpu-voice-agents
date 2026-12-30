@@ -7,14 +7,14 @@ import time
 from urllib.parse import urlparse
 
 import psutil
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .assets import LLMS, MODELS, ROOT, VOICE, SPEECH, assets, checksum
-from .speech import Kokoro, Listener, recognizer, wav, VOICES
+from .assets import LLMS, MODELS, ROOT, SPEECH, VOICE, assets, checksum
 from .language import AGENTS, Language, context, split_phrase
+from .speech import VOICES, Kokoro, Listener, recognizer, wav
 
 logger = logging.getLogger(__name__)
 
@@ -87,6 +87,10 @@ class Runtime:
                     self.tts = Pocket()
                 elif self.valid(VOICE):
                     self.tts = Kokoro()
+                if self.tts is not None:
+                    # English phonemization initializes separately for the two accents.
+                    for voice in self.tts.voices[:2]:
+                        self.tts.synth("Ready.", voice, 1.0)
             if self.asr is None and self.valid(SPEECH):
                 self.asr = recognizer()
             if self.installed(name):
@@ -214,7 +218,7 @@ async def synthesize(request: Synthesis):
             503, "Speech model unavailable. Complete the model download."
         )
     voice = request.voice or runtime.tts.voices[0]
-    if not request.text.strip() or voice not in runtime.tts.voices:
+    if not any(x.isalnum() for x in request.text) or voice not in runtime.tts.voices:
         raise HTTPException(400, "Check voice and text.")
     runtime.busy = True
     try:
@@ -233,7 +237,7 @@ async def reply(ws, settings, history, prompt):
     async def speak():
         while (phrase := await queue.get()) is not None:
             clean = phrase.translate(str.maketrans("", "", "*#_`"))
-            if clean.strip():
+            if any(x.isalnum() for x in clean):
                 pcm = await asyncio.to_thread(
                     runtime.synth, clean, settings.voice, settings.speed
                 )

@@ -148,7 +148,9 @@ function App() {
     installed: [],
     tts: false,
   });
-  const [view, setView] = useState<"conversation" | "tts">("conversation");
+  const [view, setView] = useState<"conversation" | "tts">(
+    location.hash === "#tts" ? "tts" : "conversation",
+  );
   const [panel, setPanel] = useState(""),
     [menu, setMenu] = useState(""),
     [error, setError] = useState("");
@@ -465,6 +467,11 @@ function App() {
                 if (v !== view) {
                   stop();
                   setView(v);
+                  history.replaceState(
+                    null,
+                    "",
+                    v === "tts" ? "#tts" : location.pathname,
+                  );
                   setError("");
                 }
               }}

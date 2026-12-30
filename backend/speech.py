@@ -4,7 +4,9 @@ import io
 import threading
 import wave
 from collections import deque
+
 import numpy as np
+
 from .assets import MODELS
 
 VOICES = [

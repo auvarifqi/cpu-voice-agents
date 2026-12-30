@@ -1,11 +1,11 @@
 """Pinned model manifest. No network calls during inference."""
 
-from pathlib import Path
-from hashlib import sha256
 import argparse
 import subprocess
 import sys
 import time
+from hashlib import sha256
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
@@ -108,7 +108,8 @@ def download(file, base, digest):
                 "-o",
                 str(part),
                 base + "/" + file.name,
-            ]
+            ],
+            check=False,
         )
         if result.returncode == 0:
             break
@@ -125,7 +126,8 @@ def download(file, base, digest):
 
 def prepare(profile):
     MODELS.mkdir(exist_ok=True)
-    for name, (base, digest) in assets(profile).items():
+    manifest = VOICE if profile == "tts" else assets(profile)
+    for name, (base, digest) in manifest.items():
         download(MODELS / name, base, digest)
     if profile == "reference" and not (MODELS / "hub/pocket.ready").exists():
         subprocess.run([sys.executable, "-m", "backend.pocket", "prepare"], check=True)
@@ -134,5 +136,5 @@ def prepare(profile):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("profile", choices=LLMS, default="balanced", nargs="?")
+    p.add_argument("profile", choices=[*LLMS, "tts"], default="balanced", nargs="?")
     prepare(p.parse_args().profile)

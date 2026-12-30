@@ -1,6 +1,5 @@
 """One local, CPU-only llama.cpp worker with a private loopback port."""
 
-import asyncio
 import json
 import os
 import re
@@ -9,8 +8,10 @@ import socket
 import subprocess
 import time
 from contextlib import closing
+
 import httpx
 import yaml
+
 from .assets import LLMS, MODELS, ROOT, TOOLS
 
 AGENTS = yaml.safe_load((ROOT / "configs/agents.yaml").read_text())
@@ -97,10 +98,23 @@ class Language:
                             "llama-server exited. Check its version and model files."
                         )
                     try:
-                        if client.get(self.url + "/health").is_success:
-                            return
+                        ready = client.get(self.url + "/health").is_success
                     except httpx.HTTPError:
-                        pass
+                        ready = False
+                    if ready:
+                        # Prime the default system prompt once before enabling calls.
+                        client.post(
+                            self.url + "/v1/chat/completions",
+                            headers={"Authorization": "Bearer " + self.key},
+                            json={
+                                "messages": context("assistant", [], "Hello"),
+                                "max_tokens": 1,
+                                "cache_prompt": True,
+                                "chat_template_kwargs": {"enable_thinking": False},
+                            },
+                            timeout=60,
+                        ).raise_for_status()
+                        return
                     time.sleep(0.2)
             raise RuntimeError("Timed out loading llama.cpp.")
         except BaseException:
@@ -121,6 +135,7 @@ class Language:
             "messages": messages,
             "stream": True,
             "max_tokens": 96,
+            "cache_prompt": True,
             "temperature": 0.1 if self.profile == "fast" else 0.7,
             "chat_template_kwargs": {"enable_thinking": False},
             "seed": 42,

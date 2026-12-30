@@ -3,12 +3,13 @@
 import os
 import sys
 import threading
+
 from .assets import MODELS
 from .speech import pcm16
 
 
 class Pocket:
-    voices = ["alba", "marius"]
+    voices = ("alba", "marius")
 
     def __init__(self, prepare=False):
         os.environ["HF_HOME"] = str(MODELS / "hub")

@@ -654,3 +654,30 @@ audio {
     transition: none !important;
   }
 }
+
+@media (max-width: 700px) {
+  .card:not(.playground) {
+    height: max(358px, calc(78dvh - 316px));
+  }
+  .scroll {
+    padding: 15px;
+  }
+  .ideas button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  .ideas {
+    margin-top: 9px;
+    gap: 5px;
+  }
+  .ideas button {
+    padding-block: 5px;
+  }
+  .scroll {
+    padding-block: 12px;
+  }
+  .card:not(.playground) {
+    height: max(365px, calc(78dvh - 310px));
+  }
+}

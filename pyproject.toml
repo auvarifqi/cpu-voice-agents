@@ -1,0 +1,18 @@
+[project]
+name = "cpu-voice-agents"
+version = "0.1.0"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "fastapi>=0.115", "uvicorn>=0.35", "websockets>=15", "httpx>=0.28",
+  "kokoro-onnx==0.7.0", "sherpa-onnx==2.0.4", "numpy>=2", "psutil>=6",
+  "pyyaml>=6",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff", "cmake>=3.28"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[project.optional-dependencies]
+pocket = ["pocket-tts==4.0.1"]

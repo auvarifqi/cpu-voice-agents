@@ -45,8 +45,8 @@ test("transcript, selectors and settings", async ({ page }) => {
   await expect(page.getByLabel("Text to speak")).toBeVisible();
 });
 test("mobile layout and mic lifecycle", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 920 });
-  await page.screenshot({ path: "../.tools/mobile.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: "../.tools/mobile.png", fullPage: false });
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBe(390);

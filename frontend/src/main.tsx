@@ -196,6 +196,11 @@ function App() {
     };
   }, []);
   useEffect(() => {
+    if (info.ready) return;
+    const id = setInterval(refresh, 10000);
+    return () => clearInterval(id);
+  }, [info.ready]);
+  useEffect(() => {
     if (!call) return;
     let n = 0;
     const id = setInterval(() => setSeconds(++n), 1000);
@@ -240,6 +245,9 @@ function App() {
     setWav("");
   }
   function stop() {
+    silent.current = false;
+    setQuiet(false);
+    discarding.current = false;
     const ws = socket.current;
     socket.current = null;
     ws?.close();
@@ -252,7 +260,9 @@ function App() {
     setPartial("");
     setMute(false);
   }
+  const discarding = useRef(false);
   function interrupt() {
+    discarding.current = true;
     send({ type: "interrupt" });
     audio.current?.flush();
     done.current = true;
@@ -267,13 +277,15 @@ function App() {
   }
   function handle(event: MessageEvent) {
     if (event.data instanceof ArrayBuffer) {
-      if (!silent.current) {
+      if (!silent.current && !discarding.current) {
         setStatus("Speaking");
         audio.current?.play(event.data);
       }
       return;
     }
     const m = JSON.parse(event.data);
+    if (m.type === "interrupt" || m.type === "user") discarding.current = false;
+    if (discarding.current && m.type !== "error") return;
     if (m.type === "partial") setPartial(m.text);
     if (m.type === "interrupt") {
       audio.current?.flush();
@@ -465,7 +477,11 @@ function App() {
         <div className="tools">
           <button className="online" onClick={() => setPanel("settings")}>
             <i className={info.ready ? "green" : ""} />
-            {info.ready ? "Local CPU" : "Setup required"}
+            {info.ready
+              ? "Local CPU"
+              : info.tts
+                ? "Voice only"
+                : "Setup required"}
           </button>
           <button
             className="icon"

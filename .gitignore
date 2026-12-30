@@ -1,0 +1,17 @@
+.tools/
+.venv/
+.env*
+__pycache__/
+*.pyc
+*.wav
+*.log
+*.mp3
+node_modules/
+dist/
+models/
+.cache/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+test-results/
+playwright-report/

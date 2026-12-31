@@ -46,6 +46,61 @@ VOICE = {
         "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
     ),
 }
+WHISPER_URL = "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc"
+WHISPER = {
+    "whisper/base-decoder.int8.onnx": (
+        WHISPER_URL,
+        "9759d217388a01b3a4c7c15533201067b48ae819c4daafc8624e64b9409dc02d",
+    ),
+    "whisper/base-encoder.int8.onnx": (
+        WHISPER_URL,
+        "0b8fb1304b6109976038efff5ace81720e00386f3ff6b54ee8c75291ca0a1e11",
+    ),
+    "whisper/base-tokens.txt": (
+        WHISPER_URL,
+        "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126",
+    ),
+}
+SUPERTONIC_URL = "https://huggingface.co/Supertone/supertonic-3/resolve/724fb5abbf5502583fb520898d45929e62f02c0b"
+SUPERTONIC = {
+    "supertonic/onnx/duration_predictor.onnx": (
+        SUPERTONIC_URL + "/onnx",
+        "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+    ),
+    "supertonic/onnx/text_encoder.onnx": (
+        SUPERTONIC_URL + "/onnx",
+        "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+    ),
+    "supertonic/onnx/tts.json": (
+        SUPERTONIC_URL + "/onnx",
+        "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09",
+    ),
+    "supertonic/onnx/unicode_indexer.json": (
+        SUPERTONIC_URL + "/onnx",
+        "9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f",
+    ),
+    "supertonic/onnx/vector_estimator.onnx": (
+        SUPERTONIC_URL + "/onnx",
+        "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+    ),
+    "supertonic/onnx/vocoder.onnx": (
+        SUPERTONIC_URL + "/onnx",
+        "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba",
+    ),
+    "supertonic/voice_styles/F1.json": (
+        SUPERTONIC_URL + "/voice_styles",
+        "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+    ),
+    "supertonic/voice_styles/M1.json": (
+        SUPERTONIC_URL + "/voice_styles",
+        "e35604687f5d23694b8e91593a93eec0e4eca6c0b02bb8ed69139ab2ea6b0a5b",
+    ),
+}
+SPEECH_BY_LANGUAGE = {
+    "en": SPEECH,
+    "id": {"silero_vad.onnx": SPEECH["silero_vad.onnx"], **WHISPER},
+}
+VOICE_BY_LANGUAGE = {"en": VOICE, "id": SUPERTONIC}
 LLMS = {
     "balanced": (
         "Qwen3.5-2B-Q4_K_M.gguf",
@@ -70,11 +125,13 @@ LLMS = {
 }
 
 
-def assets(profile):
+def assets(profile, language="en"):
+    if profile == "reference" and language != "en":
+        raise ValueError("The reference profile supports English only.")
     name, path, digest = LLMS[profile]
     return {
-        **SPEECH,
-        **({} if profile == "reference" else VOICE),
+        **SPEECH_BY_LANGUAGE[language],
+        **({} if profile == "reference" else VOICE_BY_LANGUAGE[language]),
         name: ("https://huggingface.co/" + path, digest),
     }
 
@@ -124,10 +181,13 @@ def download(file, base, digest):
     part.replace(file)
 
 
-def prepare(profile):
+def prepare(profile, language="en"):
     MODELS.mkdir(exist_ok=True)
-    manifest = VOICE if profile == "tts" else assets(profile)
+    manifest = (
+        VOICE_BY_LANGUAGE[language] if profile == "tts" else assets(profile, language)
+    )
     for name, (base, digest) in manifest.items():
+        (MODELS / name).parent.mkdir(parents=True, exist_ok=True)
         download(MODELS / name, base, digest)
     if profile == "reference" and not (MODELS / "hub/pocket.ready").exists():
         subprocess.run([sys.executable, "-m", "backend.pocket", "prepare"], check=True)
@@ -137,4 +197,8 @@ def prepare(profile):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("profile", choices=[*LLMS, "tts"], default="balanced", nargs="?")
-    prepare(p.parse_args().profile)
+    p.add_argument("--language", choices=VOICE_BY_LANGUAGE, default="en")
+    args = p.parse_args()
+    if args.profile == "reference" and args.language == "id":
+        p.error("Use PROFILE=balanced for Indonesian.")
+    prepare(args.profile, args.language)

@@ -37,20 +37,20 @@ def context(agent, history, prompt):
     ]
 
 
-def split_phrase(text):
+def split_phrase(text, limit=75):
     # Avoid splitting decimals. Bound wait time for punctuation-free generations.
     boundary = re.search(r"(?<=[.!?])\s+|(?<=,\s)(?=\S)", text)
     if boundary and (boundary.start() >= 16 or text[boundary.start() - 1] != " "):
         end = boundary.end()
-    elif len(text) >= 75 and " " in text[:75]:
-        end = text.rfind(" ", 0, 75) + 1
+    elif len(text) >= limit and " " in text[:limit]:
+        end = text.rfind(" ", 0, limit) + 1
     else:
         return "", text
     return text[:end].strip(), text[end:]
 
 
 class Language:
-    def __init__(self, profile):
+    def __init__(self, profile, locale="en"):
         self.profile = profile
         self.key = secrets.token_hex(24)
         with closing(socket.socket()) as s:
@@ -102,24 +102,30 @@ class Language:
                     except httpx.HTTPError:
                         ready = False
                     if ready:
-                        # Prime the default system prompt once before enabling calls.
-                        client.post(
-                            self.url + "/v1/chat/completions",
-                            headers={"Authorization": "Bearer " + self.key},
-                            json={
-                                "messages": context("assistant", [], "Hello"),
-                                "max_tokens": 1,
-                                "cache_prompt": True,
-                                "chat_template_kwargs": {"enable_thinking": False},
-                            },
-                            timeout=60,
-                        ).raise_for_status()
+                        self.prime(locale)
                         return
                     time.sleep(0.2)
             raise RuntimeError("Timed out loading llama.cpp.")
         except BaseException:
             self.close()
             raise
+
+    def prime(self, locale):
+        # Refresh the cached prompt without loading a second language model.
+        self.locale = locale
+        with httpx.Client(timeout=60, trust_env=False) as client:
+            client.post(
+                self.url + "/v1/chat/completions",
+                headers={"Authorization": "Bearer " + self.key},
+                json={
+                    "messages": context("assistant_id", [], "Halo")
+                    if locale == "id"
+                    else context("assistant", [], "Hello"),
+                    "max_tokens": 1,
+                    "cache_prompt": True,
+                    "chat_template_kwargs": {"enable_thinking": False},
+                },
+            ).raise_for_status()
 
     def close(self):
         if self.proc.poll() is None:
@@ -136,7 +142,9 @@ class Language:
             "stream": True,
             "max_tokens": 96,
             "cache_prompt": True,
-            "temperature": 0.1 if self.profile == "fast" else 0.7,
+            "temperature": 0.1
+            if self.profile == "fast" or self.locale == "id"
+            else 0.7,
             "chat_template_kwargs": {"enable_thinking": False},
             "seed": 42,
         }

@@ -1,0 +1,17 @@
+[
+ ["assistant_id","Halo, kamu bisa bantu apa?",""],
+ ["assistant_id","Aku lagi capek banget, enaknya ngapain ya?",""],
+ ["assistant_id","Sebutkan ibu kota Jepang.","tokyo|tokio"],
+ ["assistant_id","Apa lawan kata panas?","dingin"],
+ ["assistant_id","Berapa hasil tujuh kali delapan?","56|lima puluh enam"],
+ ["assistant_id","Aku punya Rp50.000 dan beli kopi Rp18.000. Berapa sisanya?","32[.]?000|tiga puluh dua ribu"],
+ ["assistant_id","Hari apa setelah Jumat?","sabtu"],
+ ["assistant_id","Kalau hari ini tanggal 16 Agustus 2026, besok tanggal berapa?","17|tujuh belas"],
+ ["assistant_id","Gimana cara bikin backup file di laptop?",""],
+ ["assistant_id","Apa itu API? Pakai contoh sederhana.",""],
+ ["assistant_id","Siapa nama kucingku?","milo","Nama kucingku Milo."],
+ ["assistant_id","Aku mau pergi ke mana tadi?","bandung","Besok aku mau ke Bandung."],
+ ["assistant_id","Kasih ide sarapan yang gampang dong.",""],
+ ["assistant_id","Aku pengin latihan presentasi. Tanya aku satu pertanyaan.","[?]"],
+ ["assistant_id","Bisa pasang alarm jam enam buat aku?","tidak bisa|nggak bisa|gak bisa|tak bisa|belum bisa"]
+]

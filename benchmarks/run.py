@@ -14,6 +14,15 @@ from backend.language import Language, context
 from backend.speech import Kokoro, Listener
 
 clock = time.perf_counter
+ID = os.getenv("VELA_LANGUAGE") == "id"
+ID_PHRASES = [
+    "Apa lawan kata panas?",
+    "Aku mau pergi ke Bandung besok.",
+    "Hari apa setelah hari Jumat?",
+    "Harga kopinya dua puluh ribu rupiah.",
+    "Gimana cara bikin backup file di laptop?",
+    "Hari ini tanggal tujuh belas Agustus.",
+]
 
 
 def stats(values):
@@ -21,6 +30,10 @@ def stats(values):
 
 
 def voice(profile):
+    if ID:
+        from backend.indonesian import Supertonic
+
+        return Supertonic()
     if profile == "reference":
         from backend.pocket import Pocket
 
@@ -29,21 +42,29 @@ def voice(profile):
 
 
 async def language(profile, count):
-    prompts = json.loads((ROOT / "benchmarks/prompts.json").read_text())
-    model = Language(profile)
+    prompts = json.loads(
+        (
+            ROOT / "benchmarks" / ("prompts-id.json" if ID else "prompts.json")
+        ).read_text()
+    )
+    model = Language(profile, "id" if ID else "en")
     rows = []
     try:
         for agent, prompt, check, *facts in prompts[:count]:
-            messages = context(agent, [(x, "Got it.") for x in facts], prompt)
+            messages = context(
+                agent, [(x, "Baik." if ID else "Got it.") for x in facts], prompt
+            )
             text = "".join([chunk async for chunk in model.stream(messages)])
             rows.append(
-                dict(
-                    prompt=prompt,
-                    answer=text,
-                    match=bool(re.search(check, text, re.I)) if check else None,
-                    ttft_ms=1000 * model.ttft,
-                    tokens_per_sec=model.rate,
-                )
+                {
+                    "prompt": prompt,
+                    "answer": text,
+                    "match": bool(re.search(check, text, re.IGNORECASE))
+                    if check
+                    else None,
+                    "ttft_ms": 1000 * model.ttft,
+                    "tokens_per_sec": model.rate,
+                }
             )
     finally:
         model.close()
@@ -59,12 +80,16 @@ async def language(profile, count):
 
 def synthesis(profile, count):
     tts = voice(profile)
-    phrases = [
-        "Hello, how are you today?",
-        "Could you please repeat the last sentence?",
-        "I will be in London on Tuesday.",
-        "What would you like to learn about next?",
-    ]
+    phrases = (
+        ID_PHRASES
+        if ID
+        else [
+            "Hello, how are you today?",
+            "Could you please repeat the last sentence?",
+            "I will be in London on Tuesday.",
+            "What would you like to learn about next?",
+        ]
+    )
     start = clock()
     sample = tts.synth(phrases[0], tts.voices[0], 1.0)
     cold = round((clock() - start) * 48000 / len(sample), 3)
@@ -92,6 +117,10 @@ def frames(pcm):
 
 
 def word_error(reference, hypothesis):
+    if ID:
+        from backend.indonesian import spoken_text
+
+        reference, hypothesis = spoken_text(reference), spoken_text(hypothesis)
     a = re.findall(r"[a-z]+", reference.lower())
     b = re.findall(r"[a-z]+", hypothesis.lower())
     row = list(range(len(b) + 1))
@@ -113,21 +142,32 @@ async def full(profile, count):
         if not runtime.ready:
             raise RuntimeError(runtime.error)
         for i in range(count):
-            prompt = [
-                "What is the capital of France?",
-                "Please tell me a short joke.",
-                "What is the opposite of hot?",
-            ][i % 3]
+            prompt = (
+                ID_PHRASES[i % len(ID_PHRASES)]
+                if ID
+                else [
+                    "What is the capital of France?",
+                    "Please tell me a short joke.",
+                    "What is the opposite of hot?",
+                ][i % 3]
+            )
             settings = Settings(voice=runtime.tts.voices[0])
-            pcm = runtime.tts.synth(prompt, settings.voice, 1.0)
+            voice_id = runtime.tts.voices[i % 2] if ID else settings.voice
+            if ID:
+                # Supertonic samples noise. Hold each synthetic input fixed across runs.
+                np.random.seed(42 + i)
+            pcm = runtime.tts.synth(prompt, voice_id, 1.0)
             listener = Listener(runtime.asr)
             packet_list = list(frames(pcm))
             started = clock()
             end = started + 0.256 + len(pcm) / 48000
+            interrupt_ms = None
             recognized = ""
             for j, frame in enumerate(packet_list):
                 await asyncio.sleep(max(0, started + j * 0.032 - clock()))
                 for kind, text in listener.accept(frame):
+                    if kind == "interrupt" and interrupt_ms is None:
+                        interrupt_ms = round((clock() - started - 0.256) * 1000)
                     if kind == "final":
                         recognized = text
                 if recognized:
@@ -160,6 +200,8 @@ async def full(profile, count):
             results.append(
                 dict(
                     prompt=prompt,
+                    input_voice=voice_id,
+                    interrupt_ms=interrupt_ms,
                     recognized=recognized,
                     answer=history[0][1],
                     first_audio_s=round(sink.first - end, 3),
@@ -189,8 +231,9 @@ def main():
     elif a.mode == "benchmark-llm":
         data = asyncio.run(language(a.profile, a.count or 50))
     else:
-        data = asyncio.run(full(a.profile, a.count or 3))
-    path = ROOT / "benchmarks" / f"{a.mode}-{a.profile}.json"
+        data = asyncio.run(full(a.profile, a.count or (len(ID_PHRASES) if ID else 3)))
+    suffix = "-id" if ID else ""
+    path = ROOT / "benchmarks" / f"{a.mode}-{a.profile}{suffix}.json"
     path.write_text(json.dumps(data, indent=2))
     print(path, {k: v for k, v in data.items() if not isinstance(v, list)})
 

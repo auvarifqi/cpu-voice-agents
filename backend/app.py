@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import time
+from typing import Literal
 from urllib.parse import urlparse
 
 import psutil
@@ -12,7 +13,16 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .assets import LLMS, MODELS, ROOT, SPEECH, VOICE, assets, checksum
+from .assets import (
+    LLMS,
+    MODELS,
+    ROOT,
+    SPEECH_BY_LANGUAGE,
+    VOICE_BY_LANGUAGE,
+    assets,
+    checksum,
+)
+from .indonesian import Supertonic, Whisper
 from .language import AGENTS, Language, context, split_phrase
 from .speech import VOICES, Kokoro, Listener, recognizer, wav
 
@@ -34,11 +44,14 @@ class Synthesis(BaseModel):
 
 class Profile(BaseModel):
     name: str
+    language: Literal["en", "id"] | None = None
 
 
 class Runtime:
     def __init__(self):
         self.profile = os.environ.get("PROFILE", "balanced")
+        self.locale = os.environ.get("VELA_LANGUAGE", "en")
+        self.tts_only = os.environ.get("VELA_TTS_ONLY") == "1"
         self.language = None
         self.tts = None
         self.asr = None
@@ -63,42 +76,71 @@ class Runtime:
                 self.verified[name] = marker
         return True
 
-    def installed(self, name):
+    def profiles(self, locale):
+        return [p for p in LLMS if locale == "en" or p != "reference"]
+
+    def installed(self, name, locale=None):
+        locale = locale or self.locale
+        if name not in self.profiles(locale):
+            return False
+        if self.tts_only:
+            return name == "balanced" and self.valid(VOICE_BY_LANGUAGE[locale])
         if name == "reference" and not (MODELS / "hub/pocket.ready").exists():
             return False
-        return self.valid(assets(name))
+        return self.valid(assets(name, locale))
 
     def close(self):
         if self.language:
             self.language.close()
         self.language = self.child = None
 
-    def load(self, name):
+    def load(self, name, locale=None):
+        locale = locale or self.locale
         self.error = None
         try:
-            self.close()
-            if (self.profile == "reference") != (name == "reference"):
+            if name not in self.profiles(locale):
+                raise ValueError("Unsupported language and profile combination")
+            if self.profile != name or (
+                self.language and self.language.proc.poll() is not None
+            ):
+                self.close()
+            if locale != self.locale:
+                self.asr = self.tts = None
+            elif (self.profile == "reference") != (name == "reference"):
                 self.tts = None
-            self.profile = name
+            self.locale, self.profile = locale, name
             if self.tts is None:
                 if name == "reference":
                     from .pocket import Pocket
 
-                    self.tts = Pocket()
-                elif self.valid(VOICE):
-                    self.tts = Kokoro()
-                if self.tts is not None:
-                    # English phonemization initializes separately for the two accents.
-                    for voice in self.tts.voices[:2]:
-                        self.tts.synth("What would you like to practice today?", voice, 1.0)
-            if self.asr is None and self.valid(SPEECH):
-                self.asr = recognizer()
-            if self.installed(name):
-                self.language = Language(name)
+                    engine = Pocket()
+                elif self.valid(VOICE_BY_LANGUAGE[locale]):
+                    engine = Supertonic() if locale == "id" else Kokoro()
+                else:
+                    engine = None
+                if engine is not None:
+                    warmup = (
+                        "Selamat pagi, apa kabar?"
+                        if locale == "id"
+                        else "What would you like to practice today?"
+                    )
+                    for voice in engine.voices[:2]:
+                        engine.synth(warmup, voice, 1.0)
+                    self.tts = engine
+            if self.tts_only:
+                if not self.tts:
+                    self.error = f"Run make run-tts LANGUAGE={locale}."
+                return
+            if self.asr is None and self.valid(SPEECH_BY_LANGUAGE[locale]):
+                self.asr = Whisper() if locale == "id" else recognizer()
+            if not self.installed(name):
+                self.error = f"Models incomplete. Run make download-models PROFILE={name} LANGUAGE={locale} and restart."
+            elif self.language is None:
+                self.language = Language(name, locale)
                 self.child = psutil.Process(self.language.proc.pid)
                 self.child.cpu_percent()
-            else:
-                self.error = f"Models incomplete. Run make download-models PROFILE={name} and restart."
+            elif self.language.locale != locale:
+                self.language.prime(locale)
         except Exception:
             logger.exception("Could not load local models")
             self.error = (
@@ -157,18 +199,34 @@ app.add_middleware(
 @app.get("/api/health")
 async def health():
     installed = await asyncio.to_thread(
-        lambda: [p for p in LLMS if runtime.installed(p)]
+        lambda: [p for p in runtime.profiles(runtime.locale) if runtime.installed(p)]
     )
-    return dict(
-        ready=runtime.ready,
-        profile=runtime.profile,
-        profiles=list(LLMS),
-        installed=installed,
-        voices=runtime.tts.voices if runtime.tts else VOICES,
-        tts=runtime.tts is not None,
-        error=runtime.error,
-        provider="cpu",
-    )
+    return {
+        "ready": runtime.ready,
+        "profile": runtime.profile,
+        "profiles": runtime.profiles(runtime.locale),
+        "language": runtime.locale,
+        "languages": await asyncio.to_thread(
+            lambda: [
+                loc
+                for loc in VOICE_BY_LANGUAGE
+                if runtime.installed(
+                    "balanced"
+                    if runtime.profile == "reference" and loc == "id"
+                    else runtime.profile,
+                    loc,
+                )
+            ]
+        ),
+        "tts_only": runtime.tts_only,
+        "installed": installed,
+        "voices": runtime.tts.voices
+        if runtime.tts
+        else (Supertonic.voices if runtime.locale == "id" else VOICES),
+        "tts": runtime.tts is not None,
+        "error": runtime.error,
+        "provider": "cpu",
+    }
 
 
 @app.get("/api/metrics")
@@ -178,7 +236,9 @@ async def metrics():
 
 @app.get("/api/agents")
 async def agents():
-    return AGENTS
+    if runtime.locale == "id":
+        return {"assistant": AGENTS["assistant_id"]}
+    return {key: AGENTS[key] for key in ("assistant", "coach")}
 
 
 @app.get("/api/voices")
@@ -188,25 +248,31 @@ async def voices():
 
 @app.get("/api/profiles")
 async def profiles():
-    return {k: v[0] for k, v in LLMS.items()}
+    return {k: LLMS[k][0] for k in runtime.profiles(runtime.locale)}
 
 
 @app.post("/api/profile")
 async def profile(request: Profile):
-    if request.name not in LLMS:
-        raise HTTPException(400, "Unknown profile")
-    if not await asyncio.to_thread(runtime.installed, request.name):
-        raise HTTPException(409, "Download the profile before switching.")
+    locale = request.language or runtime.locale
+    if request.name not in runtime.profiles(locale):
+        raise HTTPException(400, "Unsupported language and profile combination.")
     if runtime.active or runtime.busy:
         raise HTTPException(409, "End the current session first.")
     runtime.busy = True
+    previous = runtime.profile, runtime.locale
     try:
-        await asyncio.to_thread(runtime.load, request.name)
+        if not await asyncio.to_thread(runtime.installed, request.name, locale):
+            raise HTTPException(
+                409, "Download the language and model profile before switching."
+            )
+        await asyncio.to_thread(runtime.load, request.name, locale)
         if runtime.error:
-            raise HTTPException(503, runtime.error)
+            error = runtime.error
+            await asyncio.to_thread(runtime.load, *previous)
+            raise HTTPException(503, error)
+        return {"profile": runtime.profile, "language": runtime.locale}
     finally:
         runtime.busy = False
-    return {"profile": runtime.profile}
 
 
 @app.post("/api/tts")
@@ -250,12 +316,18 @@ async def reply(ws, settings, history, prompt):
         async with asyncio.TaskGroup() as group:
             group.create_task(speak())
             async for token in runtime.language.stream(
-                context(settings.agent, history, prompt)
+                context(
+                    "assistant_id" if runtime.locale == "id" else settings.agent,
+                    history,
+                    prompt,
+                )
             ):
                 answer += token
                 pending += token
                 await ws.send_json({"type": "delta", "text": token})
-                phrase, pending = split_phrase(pending)
+                phrase, pending = split_phrase(
+                    pending, 28 if runtime.locale == "id" else 75
+                )
                 if phrase:
                     await queue.put(phrase)
             if pending.strip():
@@ -328,7 +400,10 @@ async def conversation(ws: WebSocket):
                 kind = data.get("type")
                 if kind == "config":
                     cfg = Settings.model_validate(data)
-                    if cfg.agent not in AGENTS or cfg.voice not in runtime.tts.voices:
+                    if (
+                        cfg.agent not in await agents()
+                        or cfg.voice not in runtime.tts.voices
+                    ):
                         raise ValueError()
                     if cfg.agent != settings.agent:
                         await cancel()

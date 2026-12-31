@@ -8,16 +8,22 @@ test.skip(
   process.env.VELA_LIVE !== "1",
   "Needs the local models and production server",
 );
-test("live English call, interruption and typed follow-up", async ({
+test("live local call, interruption and typed follow-up", async ({
   playwright,
   request,
 }) => {
   test.setTimeout(120_000);
-  const server = "http://127.0.0.1:8000";
+  const server = process.env.VELA_TEST_URL || "http://127.0.0.1:8000";
   const info = await (await request.get(server + "/api/health")).json();
   expect(info.ready).toBe(true);
+  const id = info.language === "id";
   const r = await request.post(server + "/api/tts", {
-    data: { text: "What is the capital of France?" },
+    data: {
+      speed: id ? 0.9 : 1,
+      text: id
+        ? "Hari apa setelah hari Jumat?"
+        : "What is the capital of France?",
+    },
   });
   expect(r.ok()).toBeTruthy();
   const clip = await r.body();
@@ -49,15 +55,24 @@ test("live English call, interruption and typed follow-up", async ({
     await page.goto(server);
     await expect(page.getByText("Local CPU")).toBeVisible();
     await page.getByText("Start call").click();
-    await expect(page.getByText(/capital of france/i)).toBeVisible({
+    await expect(
+      page
+        .locator("article")
+        .nth(1)
+        .getByText(id ? /hari.*jum/i : /capital of france/i),
+    ).toBeVisible({
       timeout: 18000,
     });
     await expect(page.getByText(/^Speaking ·/)).toBeVisible({ timeout: 30000 });
-    await expect(page.getByRole("log")).toContainText(/Paris/i);
-    await page.screenshot({ path: "../.tools/live.png" });
+    await expect(page.getByRole("log")).toContainText(id ? /sabtu/i : /Paris/i);
+    await page.screenshot({
+      path: id ? "../.tools/live-id.png" : "../.tools/live.png",
+    });
     await page.getByLabel("Stop reply").click();
     await expect(page.getByText(/Listening/)).toBeVisible();
-    await page.getByLabel("Message", { exact: true }).fill("Name a color.");
+    await page
+      .getByLabel("Message", { exact: true })
+      .fill(id ? "Sebutkan satu warna." : "Name a color.");
     await page.getByLabel("Send message").click();
     await expect(page.locator("article")).toHaveCount(5, { timeout: 30000 });
     await expect(page.getByText(/^Speaking ·/)).toBeVisible({ timeout: 30000 });

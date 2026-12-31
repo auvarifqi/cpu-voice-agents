@@ -681,3 +681,20 @@ audio {
     height: max(365px, calc(78dvh - 310px));
   }
 }
+.speech-selectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 12px;
+}
+.speech-selectors label {
+  min-width: 0;
+}
+.speech-selectors label:last-child {
+  grid-column: 1 / -1;
+}
+@media (max-width: 480px) {
+  .speech-selectors {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}

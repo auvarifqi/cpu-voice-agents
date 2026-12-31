@@ -1,0 +1,119 @@
+{
+  "first_token_ms": {
+    "p50": 183.971,
+    "p95": 323.949
+  },
+  "tokens_per_sec": {
+    "p50": 39.027,
+    "p95": 45.85
+  },
+  "pattern_matches": 8,
+  "pattern_checks": 10,
+  "responses": [
+    {
+      "prompt": "Halo, kamu bisa bantu apa?",
+      "answer": "Aku bisa membantu kamu mencari informasi atau menjawab pertanyaan tentang berbagai topik.",
+      "match": null,
+      "ttft_ms": 183.97099999856437,
+      "tokens_per_sec": 40.19292604501608
+    },
+    {
+      "prompt": "Aku lagi capek banget, enaknya ngapain ya?",
+      "answer": "Kamu bisa tidur atau main game, tapi aku cuma bisa chat.",
+      "match": null,
+      "ttft_ms": 172.00920799950836,
+      "tokens_per_sec": 43.19355897648543
+    },
+    {
+      "prompt": "Sebutkan ibu kota Jepang.",
+      "answer": "Ibukota Jepang adalah Tokyo.",
+      "match": true,
+      "ttft_ms": 150.22029199826648,
+      "tokens_per_sec": 45.57781272076753
+    },
+    {
+      "prompt": "Apa lawan kata panas?",
+      "answer": "Lawan kata panas itu dingin.",
+      "match": true,
+      "ttft_ms": 126.18450000081793,
+      "tokens_per_sec": 45.56664976903404
+    },
+    {
+      "prompt": "Berapa hasil tujuh kali delapan?",
+      "answer": "Hasilnya adalah 56.",
+      "match": true,
+      "ttft_ms": 246.67595899882144,
+      "tokens_per_sec": 31.305436710842116
+    },
+    {
+      "prompt": "Aku punya Rp50.000 dan beli kopi Rp18.000. Berapa sisanya?",
+      "answer": "Kamu punya Rp32.000 sisanya setelah beli kopi.",
+      "match": true,
+      "ttft_ms": 281.87487499963026,
+      "tokens_per_sec": 38.11513910904741
+    },
+    {
+      "prompt": "Hari apa setelah Jumat?",
+      "answer": "Hari setelah Jumat adalah Sabtu.",
+      "match": true,
+      "ttft_ms": 146.51279099780368,
+      "tokens_per_sec": 33.882389386099504
+    },
+    {
+      "prompt": "Kalau hari ini tanggal 16 Agustus 2026, besok tanggal berapa?",
+      "answer": "Besok tanggal 17 Agustus 2026.",
+      "match": true,
+      "ttft_ms": 222.49025000201073,
+      "tokens_per_sec": 33.6994538281376
+    },
+    {
+      "prompt": "Gimana cara bikin backup file di laptop?",
+      "answer": "Untuk backup file di laptop, kamu bisa menggunakan aplikasi seperti OneDrive atau Google Drive yang terpasang di sistem operasi kamu.",
+      "match": null,
+      "ttft_ms": 175.01699999775155,
+      "tokens_per_sec": 39.02696763463553
+    },
+    {
+      "prompt": "Apa itu API? Pakai contoh sederhana.",
+      "answer": "API itu seperti jembatan antara aplikasi dan layanan lain, jadi kamu bisa pakai layanan Google atau WhatsApp lewat aplikasi lain.",
+      "match": null,
+      "ttft_ms": 167.60833300213562,
+      "tokens_per_sec": 25.248311656377066
+    },
+    {
+      "prompt": "Siapa nama kucingku?",
+      "answer": "Nama kucingmu adalah Milo.",
+      "match": true,
+      "ttft_ms": 315.5031249989406,
+      "tokens_per_sec": 46.48413894773191
+    },
+    {
+      "prompt": "Aku mau pergi ke mana tadi?",
+      "answer": "Kamu mau pergi ke mana tadi?",
+      "match": false,
+      "ttft_ms": 343.6566660020617,
+      "tokens_per_sec": 39.95613704067091
+    },
+    {
+      "prompt": "Kasih ide sarapan yang gampang dong.",
+      "answer": "Kamu bisa makan roti dan telur rebus pagi ini.",
+      "match": null,
+      "ttft_ms": 161.7305839972687,
+      "tokens_per_sec": 40.88487448343534
+    },
+    {
+      "prompt": "Aku pengin latihan presentasi. Tanya aku satu pertanyaan.",
+      "answer": "Tentu, aku bisa bantu buatkan rencana latihan presentasi yang efektif untukmu.",
+      "match": false,
+      "ttft_ms": 209.4930419989396,
+      "tokens_per_sec": 16.96610266942774
+    },
+    {
+      "prompt": "Bisa pasang alarm jam enam buat aku?",
+      "answer": "Aku tidak bisa melakukannya dari sini, kamu bisa pasang alarm jam enam di jamu atau aplikasi lain.",
+      "match": true,
+      "ttft_ms": 199.9524580023717,
+      "tokens_per_sec": 36.84637168514249
+    }
+  ]
+}

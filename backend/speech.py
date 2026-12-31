@@ -104,12 +104,15 @@ class Listener:
         cfg.silero_vad.model = str(MODELS / "silero_vad.onnx")
         cfg.silero_vad.threshold = 0.5
         cfg.silero_vad.min_silence_duration = silence / 1000
-        cfg.silero_vad.min_speech_duration = 0.13
+        cfg.silero_vad.min_speech_duration = (
+            0.10 if hasattr(asr, "transcribe") else 0.13
+        )
         cfg.silero_vad.max_speech_duration = 25
         cfg.sample_rate = 16000
         cfg.provider = "cpu"
         self.vad = so.VoiceActivityDetector(cfg, buffer_size_in_seconds=40)
         self.asr = asr
+        self.segment = []
         self.lead = deque(maxlen=12)
         self.stream = None
         self.last = ""
@@ -120,6 +123,28 @@ class Listener:
         x = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768
         events = []
         self.vad.accept_waveform(x)
+        # Offline recognizers need a complete segment, but interruption must
+        # happen immediately on speech onset, before decoding the utterance.
+        if hasattr(self.asr, "transcribe"):
+            # Preserve soft leading consonants and the trailing pause for Whisper.
+            if self.segment:
+                self.segment.append(x)
+            else:
+                self.lead.append(x)
+                if self.vad.is_speech_detected():
+                    events.append(("interrupt", ""))
+                    self.segment = list(self.lead)
+                    self.lead.clear()
+            if not self.vad.empty():
+                samples = (
+                    np.concatenate(self.segment)
+                    if self.segment
+                    else self.vad.front.samples
+                )
+                self.vad.pop()
+                self.segment.clear()
+                events.append(("final", self.asr.transcribe(samples)))
+            return events
         if self.stream is None:
             self.lead.append(x)
             if self.vad.is_speech_detected():

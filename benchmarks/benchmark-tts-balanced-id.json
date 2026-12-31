@@ -1,0 +1,8 @@
+{
+  "first_synthesis_rtf": 0.238,
+  "warm_real_time_factor": {
+    "p50": 0.222,
+    "p95": 0.294
+  },
+  "warm_runs": 8
+}

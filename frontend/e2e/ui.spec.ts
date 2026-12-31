@@ -56,3 +56,47 @@ test("mobile layout and mic lifecycle", async ({ page }) => {
   await page.getByText("End call").click();
   await expect(page.getByText("Start call")).toBeVisible();
 });
+
+test("switching languages resets the conversation and keeps each speech draft", async ({
+  page,
+}) => {
+  let language = "en";
+  await page.route("**/api/health", (r) =>
+    r.fulfill({
+      json: {
+        ready: true,
+        language,
+        languages: ["en", "id"],
+        profile: "balanced",
+        profiles: ["balanced"],
+        installed: ["balanced"],
+        voices: language === "id" ? ["F1", "M1"] : ["af_heart", "bf_emma"],
+        tts: true,
+      },
+    }),
+  );
+  await page.route("**/api/profile", (r) => {
+    language = r.request().postDataJSON().language;
+    return r.fulfill({ json: { profile: "balanced", language } });
+  });
+  await page.reload();
+  await page.getByText("Help me plan my day").click();
+  await expect(page.getByText("How about a walk?")).toBeVisible();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("dialog").getByLabel("Language").selectOption("id");
+  await expect(page.getByText("Asisten pribadi")).toBeVisible();
+  await expect(page.getByRole("log")).toContainText("Mau ngobrol");
+  await expect(page.getByRole("log")).not.toContainText("How about a walk?");
+  await page.getByText("Text to speech", { exact: true }).click();
+  const playground = page.locator(".playground");
+  await playground
+    .getByRole("combobox", { name: "Voice", exact: true })
+    .selectOption("M1");
+  await playground.getByLabel("Text to speak").fill("Selamat pagi!");
+  await playground.getByLabel("Language").selectOption("en");
+  await expect(playground.getByLabel("Text to speak")).toHaveValue(/Hello/);
+  await playground.getByLabel("Language").selectOption("id");
+  await expect(playground.getByLabel("Text to speak")).toHaveValue(
+    "Selamat pagi!",
+  );
+});

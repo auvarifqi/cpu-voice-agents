@@ -1,0 +1,99 @@
+{
+  "first_audio_s": {
+    "p50": 1.992,
+    "p95": 2.095
+  },
+  "sampled_peak_mib": 2312,
+  "turns": [
+    {
+      "prompt": "Apa lawan kata panas?",
+      "input_voice": "F1",
+      "interrupt_ms": 161,
+      "recognized": "Apalawan katapanas",
+      "answer": "Bisa kamu ulangi?",
+      "first_audio_s": 2.075,
+      "recognition_delay_s": 0.839,
+      "word_error_rate": 1.0,
+      "Memory (MiB)": 2252,
+      "CPU (% of one core)": 50.5,
+      "First token (ms)": 637,
+      "Tokens per second": 36.2,
+      "TTS real-time factor": 0.394
+    },
+    {
+      "prompt": "Aku mau pergi ke Bandung besok.",
+      "input_voice": "M1",
+      "interrupt_ms": 193,
+      "recognized": "Aku mau pergi kebandung besok.",
+      "answer": "Aku tidak bisa memberitahu jadwal perjalanan ke Bandung besok karena saya tidak memiliki akses ke internet atau data pribadi.",
+      "first_audio_s": 1.994,
+      "recognition_delay_s": 0.674,
+      "word_error_rate": 0.3333333333333333,
+      "Memory (MiB)": 2035,
+      "CPU (% of one core)": 305.7,
+      "First token (ms)": 452,
+      "Tokens per second": 25.9,
+      "TTS real-time factor": 0.224
+    },
+    {
+      "prompt": "Hari apa setelah hari Jumat?",
+      "input_voice": "F1",
+      "interrupt_ms": 226,
+      "recognized": "Hari apa setelah hari jumat?",
+      "answer": "Hari setelah Jumat adalah Sabtu.",
+      "first_audio_s": 1.959,
+      "recognition_delay_s": 0.669,
+      "word_error_rate": 0.0,
+      "Memory (MiB)": 2148,
+      "CPU (% of one core)": 338.9,
+      "First token (ms)": 682,
+      "Tokens per second": 34.2,
+      "TTS real-time factor": 0.728
+    },
+    {
+      "prompt": "Harga kopinya dua puluh ribu rupiah.",
+      "input_voice": "M1",
+      "interrupt_ms": 226,
+      "recognized": "Harga kopinya 20 rikur rupiah.",
+      "answer": "Harga kopi kamu 20 ribu rupiah, tapi saya tidak bisa melihat harga kopi di situ.",
+      "first_audio_s": 2.101,
+      "recognition_delay_s": 0.714,
+      "word_error_rate": 0.16666666666666666,
+      "Memory (MiB)": 2071,
+      "CPU (% of one core)": 118.5,
+      "First token (ms)": 516,
+      "Tokens per second": 29.9,
+      "TTS real-time factor": 0.401
+    },
+    {
+      "prompt": "Gimana cara bikin backup file di laptop?",
+      "input_voice": "F1",
+      "interrupt_ms": 258,
+      "recognized": "di laptop.",
+      "answer": "Aku tidak bisa melakukannya dari sini, tapi kamu bisa coba lagi nanti.",
+      "first_audio_s": 1.912,
+      "recognition_delay_s": 0.654,
+      "word_error_rate": 0.7142857142857143,
+      "Memory (MiB)": 2060,
+      "CPU (% of one core)": 338.9,
+      "First token (ms)": 480,
+      "Tokens per second": 28.0,
+      "TTS real-time factor": 0.28
+    },
+    {
+      "prompt": "Hari ini tanggal tujuh belas Agustus.",
+      "input_voice": "M1",
+      "interrupt_ms": 225,
+      "recognized": "hari ini tanggal 17 agustus",
+      "answer": "Hari ini tanggal 17 Agustus, ya.",
+      "first_audio_s": 1.989,
+      "recognition_delay_s": 0.774,
+      "word_error_rate": 0.0,
+      "Memory (MiB)": 2050,
+      "CPU (% of one core)": 184.3,
+      "First token (ms)": 493,
+      "Tokens per second": 33.9,
+      "TTS real-time factor": 0.283
+    }
+  ]
+}

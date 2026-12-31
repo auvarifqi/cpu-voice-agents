@@ -34,7 +34,16 @@ import { AudioSession } from "./audio";
 import "./style.css";
 
 type Turn = { role: "user" | "agent"; text: string; time: string };
+type Locale = "en" | "id";
+const languages = { en: "English", id: "Bahasa Indonesia" } as const;
+const examples = {
+  en: "Hello, I’m Vela. This is how I sound on your device.",
+  id: "Halo, aku Vela. Mau ngobrol tentang apa hari ini?",
+};
 type Info = {
+  language: Locale;
+  languages: Locale[];
+  tts_only?: boolean;
   profile: string;
   ready: boolean;
   error?: string;
@@ -73,6 +82,17 @@ const agents = [
       "Start a conversation about travel",
     ],
   },
+  {
+    id: "assistant",
+    name: "Asisten pribadi",
+    voice: "F1",
+    greeting: "Halo, aku Vela. Mau ngobrol tentang apa hari ini?",
+    ideas: [
+      "Bantu aku atur jadwal hari ini",
+      "Ajari aku hal baru",
+      "Kasih ide buat makan malam",
+    ],
+  },
 ];
 const initial = {
   agent: "assistant",
@@ -92,9 +112,17 @@ const welcome = (idx: number): Turn => ({
   time: clock(),
 });
 const label = (v: string) =>
-  v.replace(/^[ab][fm]_/, "").replace(/^./, (x) => x.toUpperCase());
+  v === "F1"
+    ? "Female"
+    : v === "M1"
+      ? "Male"
+      : v.replace(/^[ab][fm]_/, "").replace(/^./, (x) => x.toUpperCase());
 const accent = (v: string) =>
-  v.startsWith("b") ? "British English" : "American English";
+  v === "F1" || v === "M1"
+    ? "Bahasa Indonesia"
+    : v.startsWith("b")
+      ? "British English"
+      : "American English";
 const duration = (n: number) =>
   [Math.floor(n / 60), n % 60].map((x) => String(x).padStart(2, "0")).join(":");
 function Logo() {
@@ -141,6 +169,8 @@ async function request(path: string, body?: object) {
 function App() {
   const [config, setConfig] = useState<Config>(initial);
   const [info, setInfo] = useState<Info>({
+    language: "en",
+    languages: ["en"],
     profile: "balanced",
     ready: false,
     voices: ["af_heart", "bf_emma"],
@@ -163,14 +193,17 @@ function App() {
   const [status, setStatus] = useState(""),
     [seconds, setSeconds] = useState(0),
     [busy, setBusy] = useState(false);
+  const [switching, setSwitching] = useState(false);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]),
     [metrics, setMetrics] = useState<Record<string, number>>({});
-  const [script, setScript] = useState(
-      "Hello, I’m Vela. This is how I sound on your device.",
-    ),
-    [wav, setWav] = useState("");
-  const idx = config.agent === "assistant" ? 0 : 1,
+  const [scripts, setScripts] = useState(examples);
+  const [wav, setWav] = useState("");
+  const locale = info.language ?? "en";
+  const script = scripts[locale];
+  const idx = locale === "id" ? 2 : config.agent === "assistant" ? 0 : 1,
     agent = agents[idx];
+  const previousTtsOnly = useRef(false);
+  const previousLocale = useRef<Locale>("en");
   const level = useRef(0),
     socket = useRef<WebSocket | null>(null),
     audio = useRef<AudioSession | null>(null),
@@ -182,7 +215,16 @@ function App() {
   async function refresh() {
     try {
       const data: Info = await (await request("health")).json();
+      const next = data.language ?? "en";
+      if (next !== previousLocale.current) {
+        previousLocale.current = next;
+        clear(next === "id" ? 2 : 0);
+        setConfig((c) => ({ ...c, agent: "assistant", voice: data.voices[0] }));
+        setWav("");
+      }
       setInfo(data);
+      if (data.tts_only && !previousTtsOnly.current) setView("tts");
+      previousTtsOnly.current = !!data.tts_only;
       setConfig((c) =>
         data.voices.includes(c.voice) ? c : { ...c, voice: data.voices[0] },
       );
@@ -198,10 +240,10 @@ function App() {
     };
   }, []);
   useEffect(() => {
-    if (info.ready) return;
+    if (info.ready || info.tts_only) return;
     const id = setInterval(refresh, 10000);
     return () => clearInterval(id);
-  }, [info.ready]);
+  }, [info.ready, info.tts_only]);
   useEffect(() => {
     if (!call) return;
     let n = 0;
@@ -217,6 +259,7 @@ function App() {
       return;
     }
     dialog.current?.showModal();
+    if (!call && !busy) void refresh();
     navigator.mediaDevices
       ?.enumerateDevices()
       .then((list) => setDevices(list.filter((x) => x.kind === "audioinput")))
@@ -322,6 +365,7 @@ function App() {
     }
   }
   async function start(text?: string) {
+    if (busy) return;
     if (!info.ready) {
       setError(info.error || "Local models are loading. Try again shortly.");
       void refresh();
@@ -400,12 +444,14 @@ function App() {
       setBusy(false);
     }
   }
-  async function profile(name: string) {
+  async function profile(name: string, language: Locale = locale) {
     stop();
+    setSwitching(true);
     setBusy(true);
     setError("");
     try {
-      await request("profile", { name });
+      await request("profile", { name, language });
+      setWav("");
       clear();
       await refresh();
     } catch (e) {
@@ -413,14 +459,45 @@ function App() {
       await refresh();
     } finally {
       setBusy(false);
+      setSwitching(false);
       setPanel("");
     }
   }
+  const languageField = (
+    <label>
+      {switching ? "Loading models…" : "Language"}
+      <select
+        aria-label="Language"
+        value={locale}
+        disabled={busy || call || !!status}
+        onChange={(e) => {
+          const next = e.target.value as Locale;
+          void profile(
+            next === "id" && info.profile === "reference"
+              ? "balanced"
+              : info.profile,
+            next,
+          );
+        }}
+      >
+        {(Object.keys(languages) as Locale[]).map((code) => {
+          const available = code === locale || info.languages?.includes(code);
+          return (
+            <option key={code} value={code} disabled={!available}>
+              {languages[code]}
+              {available ? "" : " · download required"}
+            </option>
+          );
+        })}
+      </select>
+    </label>
+  );
   const voiceFields = (
     <>
       <label>
         Voice
         <select
+          disabled={busy}
           value={config.voice}
           onChange={(e) => change({ voice: e.target.value })}
         >
@@ -461,6 +538,7 @@ function App() {
         <nav>
           {(["conversation", "tts"] as const).map((v, i) => (
             <button
+              disabled={switching || (v === "conversation" && info.tts_only)}
               className={view === v ? "selected" : ""}
               key={v}
               onClick={() => {
@@ -514,43 +592,50 @@ function App() {
           </div>
           {view === "conversation" ? (
             <>
-              <div className="relative">
-                <button
-                  className="agent"
-                  aria-expanded={menu === "agent"}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setMenu(menu === "agent" ? "" : "agent");
-                  }}
-                >
+              {locale === "id" ? (
+                <button className="agent" onClick={() => setPanel("settings")}>
                   {agent.name}
                   <ChevronDown />
                 </button>
-                {menu === "agent" && (
-                  <div className="menu agents">
-                    {agents.map((a, i) => (
-                      <button
-                        key={a.id}
-                        onClick={() => {
-                          if (idx !== i) {
-                            clear(i);
-                            change({
-                              agent: a.id,
-                              voice: info.voices.includes(a.voice)
-                                ? a.voice
-                                : info.voices[i] || info.voices[0],
-                            });
-                          }
-                        }}
-                      >
-                        {i ? <Languages /> : <Sparkles />}
-                        {a.name}
-                        {idx === i && <Check />}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              ) : (
+                <div className="relative">
+                  <button
+                    className="agent"
+                    aria-expanded={menu === "agent"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMenu(menu === "agent" ? "" : "agent");
+                    }}
+                  >
+                    {agent.name}
+                    <ChevronDown />
+                  </button>
+                  {menu === "agent" && (
+                    <div className="menu agents">
+                      {agents.slice(0, 2).map((a, i) => (
+                        <button
+                          key={a.id}
+                          onClick={() => {
+                            if (idx !== i) {
+                              clear(i);
+                              change({
+                                agent: a.id,
+                                voice: info.voices.includes(a.voice)
+                                  ? a.voice
+                                  : info.voices[i] || info.voices[0],
+                              });
+                            }
+                          }}
+                        >
+                          {i ? <Languages /> : <Sparkles />}
+                          {a.name}
+                          {idx === i && <Check />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
               <div className="sub" aria-live="polite">
                 {state === "Ready" ? (
                   <button onClick={() => setPanel("settings")}>
@@ -688,7 +773,7 @@ function App() {
                   <div>
                     <strong>{m.role === "user" ? "You" : "Vela"}</strong>
                     <time>{m.time}</time>
-                    <p>{m.text}</p>
+                    <p lang={locale}>{m.text}</p>
                   </div>
                 </article>
               ))}
@@ -700,7 +785,7 @@ function App() {
                     const Icon = icons[i];
                     return (
                       <button
-                        disabled={!!status}
+                        disabled={busy || !!status}
                         key={idea}
                         onClick={() => start(idea)}
                       >
@@ -723,7 +808,9 @@ function App() {
                 aria-label="Message"
                 maxLength={650}
                 value={input}
-                placeholder="Type a message…"
+                placeholder={
+                  locale === "id" ? "Ketik pesan…" : "Type a message…"
+                }
                 onChange={(e) => setInput(e.target.value)}
               />
               <button
@@ -743,18 +830,25 @@ function App() {
               maxLength={1500}
               value={script}
               onChange={(e) => {
-                setScript(e.target.value);
+                setScripts({ ...scripts, [locale]: e.target.value });
                 setWav("");
               }}
             />
-            {voiceFields}
+            <div className="speech-selectors">
+              {languageField}
+              {voiceFields}
+            </div>
             <button
               className="primary"
               disabled={busy || !script.trim()}
               onClick={synth}
             >
               <Headphones />
-              {busy ? "Generating…" : "Generate speech"}
+              {switching
+                ? "Loading models…"
+                : busy
+                  ? "Generating…"
+                  : "Generate speech"}
             </button>
             {wav && (
               <div className="flex items-center gap-3">
@@ -786,30 +880,56 @@ function App() {
             </button>
           </div>
           {info.error && <p>{info.error}</p>}
-          <label>
-            Model profile
-            <select
-              value={info.profile}
-              disabled={busy || call}
-              onChange={(e) => profile(e.target.value)}
-            >
-              {info.profiles.map((p) => (
-                <option
-                  value={p}
-                  key={p}
-                  disabled={!info.installed.includes(p)}
-                >
-                  {p}
-                  {info.installed.includes(p) ? "" : " · download required"}
-                </option>
-              ))}
-            </select>
-          </label>
+          {languageField}
           <small>
-            Install a profile with{" "}
-            <code>make download-models PROFILE=fast</code>. Switching profiles
-            starts a fresh conversation.
+            Switching languages clears the conversation.{" "}
+            {locale === "id" && "Transcripts appear after a pause. "}
+            {info.languages?.length === 1 && (
+              <>
+                Install {locale === "id" ? "English" : "Bahasa Indonesia"} with{" "}
+                <code>
+                  make {info.tts_only ? "download-tts" : "download-models"}{" "}
+                  LANGUAGE=
+                  {locale === "id" ? "en" : "id"}
+                  {!info.tts_only &&
+                    !["reference", "balanced"].includes(info.profile) &&
+                    " PROFILE=" + info.profile}
+                </code>
+                .
+              </>
+            )}
           </small>
+          {!info.tts_only && (
+            <>
+              <label>
+                Model profile
+                <select
+                  value={info.profile}
+                  disabled={busy || call || !!status}
+                  onChange={(e) => profile(e.target.value)}
+                >
+                  {info.profiles.map((p) => (
+                    <option
+                      value={p}
+                      key={p}
+                      disabled={!info.installed.includes(p)}
+                    >
+                      {p}
+                      {info.installed.includes(p) ? "" : " · download required"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <small>
+                Install a profile with{" "}
+                <code>
+                  make download-models PROFILE=fast
+                  {locale === "id" ? " LANGUAGE=id" : ""}
+                </code>
+                . Switching profiles starts a fresh conversation.
+              </small>
+            </>
+          )}
           {voiceFields}
           <label>
             Microphone

@@ -66,6 +66,8 @@ class FakeLanguage:
 
 @pytest.fixture
 def service(monkeypatch):
+    monkeypatch.setenv("VELA_LANGUAGE", "en")
+    monkeypatch.delenv("VELA_TTS_ONLY", raising=False)
     r = api.Runtime()
     r.language = FakeLanguage()
     r.asr = object()
@@ -75,7 +77,7 @@ def service(monkeypatch):
     monkeypatch.setattr(api, "runtime", r)
     monkeypatch.setattr(r, "load", lambda name: None)
     monkeypatch.setattr(r, "close", lambda: None)
-    monkeypatch.setattr(r, "installed", lambda name: name == "balanced")
+    monkeypatch.setattr(r, "installed", lambda name, locale=None: name == "balanced")
     with TestClient(api.app) as client:
         yield client, r
 
@@ -146,3 +148,72 @@ def test_foreign_websocket_origin(service):
             "/ws/conversation", headers={"Origin": "https://example.org"}
         ):
             pass
+
+
+def test_indonesian_pack():
+    from backend.indonesian import spoken_text
+
+    pack = assets("balanced", "id")
+    assert set(pack) & set(assets("balanced")) == {
+        "silero_vad.onnx",
+        LLMS["balanced"][0],
+    }
+    assert "whisper/base-decoder.int8.onnx" in pack
+    assert "supertonic/voice_styles/M1.json" in pack
+    assert all(len(bytes.fromhex(sha)) == 32 for _, sha in pack.values())
+    with pytest.raises(ValueError):
+        assets("reference", "id")
+    assert (
+        spoken_text("Rp50.000 dan Rp 1.100.")
+        == "lima puluh ribu rupiah dan seribu seratus rupiah."
+    )
+    assert (
+        spoken_text("17 Agustus 2026") == "tujuh belas Agustus dua ribu dua puluh enam"
+    )
+    assert spoken_text("2,5 dan 011") == "dua koma lima dan nol satu satu"
+
+
+def test_indonesian_conversation(service, monkeypatch):
+    client, r = service
+
+    def switch(name, locale):
+        r.locale = locale
+        r.tts.voices = ["F1", "M1"] if locale == "id" else ["af_heart"]
+
+    monkeypatch.setattr(r, "load", switch)
+    assert (
+        client.post(
+            "/api/profile", json={"name": "reference", "language": "id"}
+        ).status_code
+        == 400
+    )
+    assert client.post(
+        "/api/profile", json={"name": "balanced", "language": "id"}
+    ).is_success
+    health = client.get("/api/health").json()
+    assert health["language"] == "id" and health["voices"] == ["F1", "M1"]
+    assert "reference" not in health["profiles"]
+    assert list(client.get("/api/agents").json()) == ["assistant"]
+    assert (
+        client.post("/api/tts", json={"text": "Pagi", "voice": "af_heart"}).status_code
+        == 400
+    )
+    assert client.post(
+        "/api/tts", json={"text": "Pagi", "voice": "M1"}
+    ).content.startswith(b"RIFF")
+    with client.websocket_connect("/ws/conversation") as ws:
+        ws.send_json({"type": "config", "agent": "assistant", "voice": "M1"})
+        get_answer(ws, "Halo")
+        assert "Bahasa Indonesia" in r.language.inputs[-1][0]["content"]
+        assert (
+            client.post(
+                "/api/profile", json={"name": "balanced", "language": "en"}
+            ).status_code
+            == 409
+        )
+        ws.send_json({"type": "config", "agent": "coach", "voice": "F1"})
+        assert ws.receive_json()["type"] == "error"
+    assert client.post(
+        "/api/profile", json={"name": "balanced", "language": "en"}
+    ).is_success
+    assert client.get("/api/voices").json() == ["af_heart"]

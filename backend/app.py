@@ -22,6 +22,7 @@ from .assets import (
     assets,
     checksum,
 )
+from .audio import ENGINE as AUDIO_ENGINE
 from .indonesian import Supertonic, Whisper
 from .language import AGENTS, Language, context, split_phrase
 from .speech import VOICES, Kokoro, Listener, recognizer, wav
@@ -226,6 +227,7 @@ async def health():
         "tts": runtime.tts is not None,
         "error": runtime.error,
         "provider": "cpu",
+        "audio_engine": AUDIO_ENGINE,
     }
 
 

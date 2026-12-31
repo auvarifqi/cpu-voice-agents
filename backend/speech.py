@@ -8,6 +8,7 @@ from collections import deque
 import numpy as np
 
 from .assets import MODELS
+from .audio import microphone, pcm16
 
 VOICES = [
     "af_heart",
@@ -27,10 +28,6 @@ def wav(pcm: bytes) -> bytes:
         f.setparams((1, 2, 24000, 0, "NONE", "NONE"))
         f.writeframes(pcm)
     return buf.getvalue()
-
-
-def pcm16(samples):
-    return (np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes()
 
 
 class Kokoro:
@@ -73,7 +70,7 @@ class Kokoro:
                     sentence_pause=0,
                     clause_pause=0,
                 )
-        if rate != 24000 or not samples.size or not np.isfinite(samples).all():
+        if rate != 24000:
             raise ValueError("No playable audio")
         return pcm16(samples)
 
@@ -118,9 +115,7 @@ class Listener:
         self.last = ""
 
     def accept(self, raw):
-        if len(raw) != 1024:
-            raise ValueError("Expected 512 PCM16 samples")
-        x = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768
+        x = microphone(raw)
         events = []
         self.vad.accept_waveform(x)
         # Offline recognizers need a complete segment, but interruption must

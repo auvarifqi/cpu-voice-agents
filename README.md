@@ -9,7 +9,7 @@ Talk to a personal assistant in English or Bahasa Indonesia, or practice English
 Use an Apple Silicon Mac with Xcode Command Line Tools installed. The initial installation needs internet access. Allow several GB of free space for tools and models.
 
 ```sh
-git clone --branch feature/bahasa-indonesia https://github.com/auvarifqi/cpu-voice-agents.git
+git clone --branch perf/rust-audio https://github.com/auvarifqi/cpu-voice-agents.git
 cd cpu-voice-agents
 make setup
 make download-models
@@ -19,6 +19,22 @@ make run
 Open [Vela](http://127.0.0.1:8000). Select **Start call** and allow microphone access. Speak naturally, then pause for around 600 ms. Talk over a reply to interrupt it. Headphones can reduce echo. Type a message to try the agent without a microphone. Press Ctrl+C in the terminal to stop the server.
 
 The voice selector below the assistant name opens settings. Change the voice, speaking speed or turn delay there. Select the agent name to switch to **English coach**. Changing agents clears the conversation. Ending the call leaves a visible transcript until you clear it or reload. A new WebSocket starts with fresh model context. Conversation data stays in memory. Copying a transcript or downloading audio explicitly saves a copy outside the app.
+
+### Rust audio processing
+
+With Cargo and Rust 1.88 or later, `make setup` builds the optional native extension on Apple Silicon. On an existing installation, run `make native` from the project root and restart the server. The same build target supports Linux. The first build downloads the crates in `native/Cargo.lock`. Rebuild after changing Rust sources. Starting the app does not require Cargo or a network connection once setup and model downloads are complete.
+
+Vela uses Rust for microphone PCM decoding, synthesized audio validation, Supertonic silence trimming and conversion to 16-bit audio. The model weights, sample rates and voice settings are unchanged. The `audio_engine` field in `GET /api/health` reports `rust` or `numpy`. If the extension is missing, NumPy handles these steps. Use `VELA_AUDIO=numpy make run` to force the fallback, or `VELA_AUDIO=rust make run` to require the extension.
+
+Run `make benchmark-audio` to compare identical inputs locally. The following M2 results are medians of nine timed batches.
+
+| Audio operation | NumPy | Rust |
+|---|---:|---:|
+| Decode one 512-sample microphone frame | 1.13 µs | 0.14 µs |
+| Validate and encode three seconds | 86.9 µs | 14.4 µs |
+| Trim, validate and encode three seconds | 147.9 µs | 17.1 µs |
+
+For a 60-second synthetic clip, peak allocations traced during trimming and encoding fell from 19.6 MiB to 2.7 MiB. This includes output bytes and excludes the input, model weights and untracked native allocations. These timings isolate audio processing. Model inference and end-of-speech detection still account for most of the time before a reply.
 
 ### Bahasa Indonesia
 

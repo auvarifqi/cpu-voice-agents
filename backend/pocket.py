@@ -5,7 +5,7 @@ import sys
 import threading
 
 from .assets import MODELS
-from .speech import pcm16
+from .audio import pcm16
 
 
 class Pocket:

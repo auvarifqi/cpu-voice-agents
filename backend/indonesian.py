@@ -3,10 +3,8 @@
 import re
 import threading
 
-import numpy as np
-
 from .assets import MODELS
-from .speech import pcm16
+from .audio import pcm16
 
 DIGITS = [
     "nol",
@@ -97,13 +95,7 @@ class Supertonic:
                 total_steps=4,
             )
         audio = soxr.resample(samples.reshape(-1), self.engine.sample_rate, 24000)
-        if not audio.size or not np.isfinite(audio).all():
-            raise ValueError("No playable audio")
-        # Leave a small margin around audible samples to preserve soft consonants.
-        active = np.flatnonzero(np.abs(audio) >= 0.003)
-        if not active.size:
-            raise ValueError("Silent audio")
-        return pcm16(audio[max(0, active[0] - 720) : active[-1] + 1920])
+        return pcm16(audio, trim=True)
 
 
 class Whisper:

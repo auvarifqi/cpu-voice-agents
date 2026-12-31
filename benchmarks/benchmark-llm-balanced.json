@@ -1,0 +1,364 @@
+{
+  "first_token_ms": {
+    "p50": 164.257,
+    "p95": 371.615
+  },
+  "tokens_per_sec": {
+    "p50": 41.864,
+    "p95": 51.145
+  },
+  "pattern_matches": 33,
+  "pattern_checks": 33,
+  "responses": [
+    {
+      "prompt": "How can I start planning my day?",
+      "answer": "You can start by listing three small tasks you want to accomplish first thing in the morning. Once you have your goals, break them down into manageable steps so each one feels achievable.",
+      "match": null,
+      "ttft_ms": 268.92466700019213,
+      "tokens_per_sec": 39.22562260074359
+    },
+    {
+      "prompt": "Give me a short icebreaker for a team meeting.",
+      "answer": "Let's start by sharing one thing you're excited about for the upcoming project!",
+      "match": null,
+      "ttft_ms": 165.32308300020304,
+      "tokens_per_sec": 45.07430631968289
+    },
+    {
+      "prompt": "Suggest one screen-free indoor activity.",
+      "answer": "Try a long walk around your neighborhood or park. It gets you outside with fresh air without needing to look at a screen, and it's a great way to move your body.",
+      "match": null,
+      "ttft_ms": 135.97120799977347,
+      "tokens_per_sec": 42.94849546777296
+    },
+    {
+      "prompt": "What should I pack for a rainy hike?",
+      "answer": "Bring a waterproof shell, extra layers, and a compact umbrella or rain jacket with you. Also, don't forget a quick lunch and a change of clothes since you'll be wet. Let me know if you need help with anything else!",
+      "match": null,
+      "ttft_ms": 142.16462500007765,
+      "tokens_per_sec": 42.69821338475709
+    },
+    {
+      "prompt": "Explain a rainbow in simple language.",
+      "answer": "A rainbow is a colorful arc that appears in the sky after rain, created by sunlight refracting and bouncing off tiny water droplets in the air.",
+      "match": null,
+      "ttft_ms": 133.979791999991,
+      "tokens_per_sec": 42.501501262705894
+    },
+    {
+      "prompt": "Give a gentle reminder to take a break.",
+      "answer": "Hey there, I hope you're taking a moment to rest your mind. It's easy to get caught up in the day, but taking a break will help you recharge and come back ready to do your best.",
+      "match": null,
+      "ttft_ms": 145.17579199991815,
+      "tokens_per_sec": 41.933875995810425
+    },
+    {
+      "prompt": "Recommend a simple breakfast with oats.",
+      "answer": "Just cook up some oats with milk or water and add your favorite nuts or a scoop of protein powder for a quick and healthy breakfast.",
+      "match": null,
+      "ttft_ms": 161.0832919996028,
+      "tokens_per_sec": 13.986796464137853
+    },
+    {
+      "prompt": "Help me politely decline an invitation.",
+      "answer": "Sure, I'd be happy to help you craft a polite message to decline. How do you want to put it together?",
+      "match": null,
+      "ttft_ms": 175.05308299996614,
+      "tokens_per_sec": 39.90919124023951
+    },
+    {
+      "prompt": "Ask me a question about my weekend.",
+      "answer": "What was the best part of your weekend?",
+      "match": true,
+      "ttft_ms": 149.57812500006185,
+      "tokens_per_sec": 44.13004240897075
+    },
+    {
+      "prompt": "Give me one tip for practicing public speaking.",
+      "answer": "The best tip is to start with just one sentence and let your nervousness guide the rest of the conversation.",
+      "match": null,
+      "ttft_ms": 153.601584000171,
+      "tokens_per_sec": 37.42868208728369
+    },
+    {
+      "prompt": "I can study for ten minutes. What can I do?",
+      "answer": "You can try studying for ten minutes, but if you're stuck, maybe sketch out an idea or take a short break to get fresh air. Let me know if you'd like help planning your study session.",
+      "match": null,
+      "ttft_ms": 174.05954100013332,
+      "tokens_per_sec": 30.529364989208226
+    },
+    {
+      "prompt": "Explain a solar eclipse in one sentence.",
+      "answer": "A solar eclipse happens when the Moon passes directly between Earth and the Sun, blocking the Sun's light from reaching a specific area on our planet.",
+      "match": null,
+      "ttft_ms": 176.38987500004077,
+      "tokens_per_sec": 37.30675102966632
+    },
+    {
+      "prompt": "Why does ice float on water?",
+      "answer": "It floats because ice is less dense than liquid water. When water freezes, its molecules arrange into a crystalline structure that takes up more space, making the solid less dense than the fluid state.",
+      "match": null,
+      "ttft_ms": 171.04687499977445,
+      "tokens_per_sec": 38.06703223706625
+    },
+    {
+      "prompt": "Suggest a way to organize a small desk.",
+      "answer": "Put your workspace on a flat surface and use a few stackable boxes to build a tiered shelf. Place a small filing cabinet on the bottom layer for reference materials, and organize the top shelves by color to keep everything tidy and accessible.",
+      "match": null,
+      "ttft_ms": 169.3190420000974,
+      "tokens_per_sec": 39.61151611865347
+    },
+    {
+      "prompt": "Name a relaxing hobby and explain why.",
+      "answer": "One of my favorite relaxing hobbies is reading a good book. It's so easy to get stuck in a story and forget about the noise around you, which helps my mind calm down completely.",
+      "match": null,
+      "ttft_ms": 144.34787499976665,
+      "tokens_per_sec": 36.856081725998656
+    },
+    {
+      "prompt": "What is the capital of France?",
+      "answer": "The capital of France is Paris.",
+      "match": true,
+      "ttft_ms": 163.1901249998009,
+      "tokens_per_sec": 45.240936261175925
+    },
+    {
+      "prompt": "How many minutes are in two hours?",
+      "answer": "Two hours is exactly 120 minutes.",
+      "match": true,
+      "ttft_ms": 144.4405829997777,
+      "tokens_per_sec": 42.87763502557066
+    },
+    {
+      "prompt": "What planet do we live on?",
+      "answer": "We live on Earth, the only planet in our solar system that has liquid water and a breathable atmosphere for life.",
+      "match": true,
+      "ttft_ms": 154.4486660000075,
+      "tokens_per_sec": 40.133980605253875
+    },
+    {
+      "prompt": "What is eight times seven?",
+      "answer": "8 times 7 is 56.",
+      "match": true,
+      "ttft_ms": 394.0699999998287,
+      "tokens_per_sec": 5.458670224264007
+    },
+    {
+      "prompt": "What is the opposite of narrow?",
+      "answer": "Broad, open, or expansive are all good opposites of narrow. Which one fits what you're thinking of best?",
+      "match": true,
+      "ttft_ms": 465.21612500009724,
+      "tokens_per_sec": 28.81213336560292
+    },
+    {
+      "prompt": "What is the largest ocean?",
+      "answer": "The largest ocean is the Pacific Ocean.",
+      "match": true,
+      "ttft_ms": 187.61316700010866,
+      "tokens_per_sec": 13.365410318096767
+    },
+    {
+      "prompt": "What is the chemical symbol for oxygen?",
+      "answer": "The chemical symbol for oxygen is O.",
+      "match": true,
+      "ttft_ms": 176.85891599967363,
+      "tokens_per_sec": 45.400431808551424
+    },
+    {
+      "prompt": "Which shape has three sides?",
+      "answer": "A triangle has three sides.",
+      "match": true,
+      "ttft_ms": 146.2589999996453,
+      "tokens_per_sec": 47.69529519980922
+    },
+    {
+      "prompt": "What language is spoken in Brazil?",
+      "answer": "The main languages spoken in Brazil are Portuguese, which is the official language, along with over 30 indigenous and Afro-Brazilian languages.",
+      "match": true,
+      "ttft_ms": 152.34379200001058,
+      "tokens_per_sec": 40.50271975763172
+    },
+    {
+      "prompt": "Which month follows January?",
+      "answer": "February follows January.",
+      "match": true,
+      "ttft_ms": 134.47620800025106,
+      "tokens_per_sec": 52.21768508558479
+    },
+    {
+      "prompt": "What was my dog's name?",
+      "answer": "Milo! I know that's your dog's name. What else can I do for you today?",
+      "match": true,
+      "ttft_ms": 269.9005840004247,
+      "tokens_per_sec": 40.717064521741065
+    },
+    {
+      "prompt": "Which city am I visiting?",
+      "answer": "You're visiting Kyoto.",
+      "match": true,
+      "ttft_ms": 263.9971250000599,
+      "tokens_per_sec": 48.76819663336882
+    },
+    {
+      "prompt": "What color did I pick?",
+      "answer": "You picked green.",
+      "match": true,
+      "ttft_ms": 239.5917910002936,
+      "tokens_per_sec": 50.8393577972323
+    },
+    {
+      "prompt": "What time is my meeting?",
+      "answer": "You're meeting at nine.",
+      "match": true,
+      "ttft_ms": 344.1691660000288,
+      "tokens_per_sec": 49.02201088288641
+    },
+    {
+      "prompt": "Which fruit do I prefer?",
+      "answer": "You prefer mangoes over apples, so that's the one you choose.",
+      "match": true,
+      "ttft_ms": 255.9352499997658,
+      "tokens_per_sec": 43.32837765013959
+    },
+    {
+      "prompt": "Repeat just the number I gave you.",
+      "answer": "Forty-two.",
+      "match": true,
+      "ttft_ms": 262.88687500027663,
+      "tokens_per_sec": 51.39538469445444
+    },
+    {
+      "prompt": "What did I buy?",
+      "answer": "You bought a notebook. How's it going?",
+      "match": true,
+      "ttft_ms": 239.2498340000202,
+      "tokens_per_sec": 45.6208163637721
+    },
+    {
+      "prompt": "What is my sister's name?",
+      "answer": "My sister's name is Sara.",
+      "match": true,
+      "ttft_ms": 258.47604199998386,
+      "tokens_per_sec": 47.801147227533455
+    },
+    {
+      "prompt": "Which day did I mention?",
+      "answer": "You mentioned Tuesday.",
+      "match": true,
+      "ttft_ms": 257.9905839997991,
+      "tokens_per_sec": 51.93725979017347
+    },
+    {
+      "prompt": "What animal did I see?",
+      "answer": "You saw a deer. It's a big, antlered mammal that lives in forests. Did it graze on grass or browse on leaves?",
+      "match": true,
+      "ttft_ms": 267.7857919998132,
+      "tokens_per_sec": 42.56598392602032
+    },
+    {
+      "prompt": "Correct this sentence. She go to work every day.",
+      "answer": "That's a common mistake! The correct sentence is: \"She goes to work every day.\" I made a minor grammar error. \ud83d\ude0a How was your day?",
+      "match": true,
+      "ttft_ms": 598.2845840003392,
+      "tokens_per_sec": 40.425129687382956
+    },
+    {
+      "prompt": "Correct this sentence. I has a bike.",
+      "answer": "I have a bike. \ud83d\ude0a",
+      "match": true,
+      "ttft_ms": 236.30408299959527,
+      "tokens_per_sec": 46.935686375743636
+    },
+    {
+      "prompt": "Correct this sentence. He don't like tea.",
+      "answer": "No problem! That's a common mistake. The correct sentence is \"He doesn't like tea.\"",
+      "match": true,
+      "ttft_ms": 166.58429200015235,
+      "tokens_per_sec": 41.82683689525365
+    },
+    {
+      "prompt": "Correct this sentence. We was hungry.",
+      "answer": "No, that's not right. You should say, \"We were hungry.\" You used the wrong verb form.",
+      "match": true,
+      "ttft_ms": 141.51012499996796,
+      "tokens_per_sec": 41.90046544433698
+    },
+    {
+      "prompt": "Correct this sentence. I eat breakfast yesterday.",
+      "answer": "Great start! \"Yesterday\" already tells us the time. To say what you eat, use **\"I ate breakfast yesterday.\"** It's a small change to match the past tense with the time. How was your breakfast?",
+      "match": true,
+      "ttft_ms": 154.19324999993478,
+      "tokens_per_sec": 37.73631340828641
+    },
+    {
+      "prompt": "Correct this sentence. They is students.",
+      "answer": "\"Students\" is already plural, so \"They are\" is the correct grammar! \"They is\" is a common mistake. Practice: \"Are these my books?\" Let me know if you'd like more help!",
+      "match": true,
+      "ttft_ms": 143.26383299976442,
+      "tokens_per_sec": 42.367495657331695
+    },
+    {
+      "prompt": "Correct this sentence. I am agree with you.",
+      "answer": "You're welcome! \"I am agree\" is incorrect. It should be \"**I agree with you**.\"\n\nGreat start! What's the best part of your day like?",
+      "match": true,
+      "ttft_ms": 162.80408300008276,
+      "tokens_per_sec": 42.54291660438537
+    },
+    {
+      "prompt": "Correct this sentence. She have two cats.",
+      "answer": "No problem! The correct sentence is: \"She has two cats.\" \"Have\" is plural, not \"has\" for singular. Try asking about your own pets, what animals do you have?",
+      "match": true,
+      "ttft_ms": 154.50687500015192,
+      "tokens_per_sec": 42.39676130106354
+    },
+    {
+      "prompt": "Correct this sentence. I saw a elephant.",
+      "answer": "No problem! That's a great start. But \"saw\" is correct, so why did you say \"correct this sentence\"? Maybe you meant \"write a sentence\" or \"correct the grammar\"? \ud83d\ude0a\n\nTry saying: \"I saw an elephant.\"",
+      "match": true,
+      "ttft_ms": 158.80587499987087,
+      "tokens_per_sec": 38.86880267532529
+    },
+    {
+      "prompt": "Correct this sentence. She can sings.",
+      "answer": "That's a clear grammar mistake! You need to add an \"a\" or \"an\" before the verb.\n\n\"She can sing a song.\"\n\nLet's practice! What else are you trying to learn about?",
+      "match": true,
+      "ttft_ms": 143.44491599968023,
+      "tokens_per_sec": 41.32159310351794
+    },
+    {
+      "prompt": "Ask me a question about a favorite book.",
+      "answer": "Great! Let's talk about your favorite book. What's the title of the book that you like the most?",
+      "match": true,
+      "ttft_ms": 153.51554200015016,
+      "tokens_per_sec": 40.01327106823763
+    },
+    {
+      "prompt": "Practice ordering in a cafe with me.",
+      "answer": "That sounds fun! Let's try ordering a coffee. You want a coffee, milk, and sugar?",
+      "match": null,
+      "ttft_ms": 144.21887500020603,
+      "tokens_per_sec": 40.897818659072065
+    },
+    {
+      "prompt": "How do I introduce myself naturally?",
+      "answer": "Great question! You can start with a simple sentence like, \"Hi, I'm Vela. What's your name?\" It's natural and clear. Want to try answering that yourself?",
+      "match": null,
+      "ttft_ms": 153.15266700008578,
+      "tokens_per_sec": 40.46130032244544
+    },
+    {
+      "prompt": "Give an example of a polite request.",
+      "answer": "That's a great question! Here's a polite request: \"Could you help me with the homework?\" It's clear and friendly, just like you said! How do you think that sounds to you?",
+      "match": null,
+      "ttft_ms": 150.15291700001399,
+      "tokens_per_sec": 38.1639505140775
+    },
+    {
+      "prompt": "Ask a follow-up question about my last holiday.",
+      "answer": "Sure! How was the weather like during your last holiday? Did you enjoy it? \ud83d\ude0a",
+      "match": true,
+      "ttft_ms": 170.52170900024066,
+      "tokens_per_sec": 40.30738411123225
+    }
+  ]
+}

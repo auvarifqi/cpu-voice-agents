@@ -46,6 +46,21 @@ Select an installed profile in settings while idle. Stop the server before insta
 
 The default stack uses [Silero VAD](https://github.com/snakers4/silero-vad), [streaming Zipformer](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21) through sherpa-onnx, [llama.cpp](https://github.com/ggml-org/llama.cpp) with GPU offload disabled, and [Kokoro INT8](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) on ONNX Runtime's CPU provider. The reference pairing follows the [Myned benchmark](https://github.com/myned-ai/voice-frameworks-cpu-benchmark) with Vela's own recognizer and application. Weights are downloaded separately under their respective licenses. The model manifest and checksums live in `backend/assets.py`.
 
+## Apple M2 results
+
+The balanced profile ran on an 8 GB Mac with CPU inference. These measurements use synthetic speech. [See the browser call](docs/live.png).
+
+| Measurement | Result |
+|---|---|
+| [End of input to first server audio](benchmarks/benchmark-balanced.json) | 1.36 s median across three turns, range 1.15–1.90 s |
+| Peak sampled backend memory | 2,556 MiB |
+| [Chat generation](benchmarks/benchmark-llm-balanced.json) | 164 ms median to first token, 41.9 tokens/s median across 50 prompts |
+| [Kokoro synthesis](benchmarks/benchmark-tts-balanced.json) | 0.168 s per second of audio, median of eight warm runs |
+
+The first audio timings include turn detection and exclude browser playback. Real microphones, room noise and longer conversations can change these results. The optional profiles have yet to be benchmarked on this Mac.
+
+The language benchmark recorded the original coach prompt. Some responses included the correct phrase alongside a mistaken explanation. The revised prompt asks for the corrected sentence alone by default. Its impact has yet to be measured.
+
 ## Development
 
 - Edit agent prompts in `configs/agents.yaml`. Rebuild the web UI with `make build`.

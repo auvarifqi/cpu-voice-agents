@@ -55,13 +55,25 @@ class Kokoro:
         if voice not in self.voices:
             raise ValueError("Unknown voice")
         with self.lock:
-            samples, rate = self.engine.create(
-                text,
-                voice=voice,
-                speed=speed,
-                lang="en-gb" if voice.startswith("b") else "en-us",
-            )
-        if rate != 24000 or not samples.size:
+            lang = "en-gb" if voice.startswith("b") else "en-us"
+            try:
+                samples, rate = self.engine.create(
+                    text, voice=voice, speed=speed, lang=lang
+                )
+            except ValueError as exc:
+                # kokoro-onnx can trim very short utterances to an empty pause window.
+                if "zero-size array" not in str(exc):
+                    raise
+                samples, rate = self.engine.create(
+                    text,
+                    voice=voice,
+                    speed=speed,
+                    lang=lang,
+                    trim=False,
+                    sentence_pause=0,
+                    clause_pause=0,
+                )
+        if rate != 24000 or not samples.size or not np.isfinite(samples).all():
             raise ValueError("No playable audio")
         return pcm16(samples)
 

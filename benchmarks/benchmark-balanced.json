@@ -1,0 +1,48 @@
+{
+  "first_audio_s": {
+    "p50": 1.356,
+    "p95": 1.847
+  },
+  "sampled_peak_mib": 2556,
+  "turns": [
+    {
+      "prompt": "What is the capital of France?",
+      "recognized": "What is the capital of france",
+      "answer": "The capital of France is Paris.",
+      "first_audio_s": 1.901,
+      "recognition_delay_s": 0.536,
+      "word_error_rate": 0.0,
+      "Memory (MiB)": 2517,
+      "CPU (% of one core)": 65.6,
+      "First token (ms)": 166,
+      "Tokens per second": 47.7,
+      "TTS real-time factor": 0.582
+    },
+    {
+      "prompt": "Please tell me a short joke.",
+      "recognized": "Please tell me a short joke",
+      "answer": "Why don't skeletons play games? Because they're afraid of breaking their bones.",
+      "first_audio_s": 1.356,
+      "recognition_delay_s": 0.444,
+      "word_error_rate": 0.0,
+      "Memory (MiB)": 2416,
+      "CPU (% of one core)": 88.7,
+      "First token (ms)": 162,
+      "Tokens per second": 23.6,
+      "TTS real-time factor": 0.159
+    },
+    {
+      "prompt": "What is the opposite of hot?",
+      "recognized": "What is the opposite of hot",
+      "answer": "The opposite of hot is cold.",
+      "first_audio_s": 1.147,
+      "recognition_delay_s": 0.521,
+      "word_error_rate": 0.0,
+      "Memory (MiB)": 2433,
+      "CPU (% of one core)": 31.4,
+      "First token (ms)": 158,
+      "Tokens per second": 48.4,
+      "TTS real-time factor": 0.167
+    }
+  ]
+}

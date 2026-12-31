@@ -90,7 +90,7 @@ class Runtime:
                 if self.tts is not None:
                     # English phonemization initializes separately for the two accents.
                     for voice in self.tts.voices[:2]:
-                        self.tts.synth("Ready.", voice, 1.0)
+                        self.tts.synth("What would you like to practice today?", voice, 1.0)
             if self.asr is None and self.valid(SPEECH):
                 self.asr = recognizer()
             if self.installed(name):

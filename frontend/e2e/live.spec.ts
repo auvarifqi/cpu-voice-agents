@@ -52,7 +52,7 @@ test("live English call, interruption and typed follow-up", async ({
     await expect(page.getByText(/capital of france/i)).toBeVisible({
       timeout: 18000,
     });
-    await expect(page.getByText(/Speaking/)).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText(/^Speaking ·/)).toBeVisible({ timeout: 30000 });
     await expect(page.getByRole("log")).toContainText(/Paris/i);
     await page.screenshot({ path: "../.tools/live.png" });
     await page.getByLabel("Stop reply").click();
@@ -60,7 +60,7 @@ test("live English call, interruption and typed follow-up", async ({
     await page.getByLabel("Message", { exact: true }).fill("Name a color.");
     await page.getByLabel("Send message").click();
     await expect(page.locator("article")).toHaveCount(5, { timeout: 30000 });
-    await expect(page.getByText(/Speaking/)).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText(/^Speaking ·/)).toBeVisible({ timeout: 30000 });
     await page.getByText("End call").click();
     await expect(page.getByText("Start call")).toBeVisible();
   } finally {
